@@ -7,7 +7,7 @@
 <!-- paging -->
 [#if PAGES#]
 <table border=0>
-<td align=right><b>Pages:</b>&nbsp;</td>
+<td align=right><b><#LANG_PAGES#>:</b>&nbsp;</td>
 [#begin PREVPAGE#]<td><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&save_qry=1&page=[#NUM#]">&lt;&lt;&lt;</a></td>[#end PREVPAGE#]
 <td>
 [#begin PAGES#]
@@ -54,7 +54,7 @@
    <a href="?data_source=<#DATA_SOURCE#>&view_mode=edit_zontdevices&id=[#ID#]" class="btn btn-default" title="<#LANG_EDIT#>"><i class="glyphicon glyphicon-pencil"></i></a>
    <a href="?data_source=<#DATA_SOURCE#>&view_mode=edit_zontdevices&id=[#ID#]&tab=data" class="btn btn-default" title="<#LANG_DATA#>"><i class="glyphicon glyphicon-th"></i></a>
    [#if MANUAL!=""#]
-   <a href="[#MANUAL#]" class="btn btn-default" title="Manual" target="_blank"><i class="glyphicon glyphicon-question-sign"></i></a>
+   <a href="[#MANUAL#]" class="btn btn-default" title="<#LANG_ZONT_MANUAL#>" target="_blank"><i class="glyphicon glyphicon-question-sign"></i></a>
    [#endif#]
    <a href="?data_source=<#DATA_SOURCE#>&view_mode=delete_zontdevices&id=[#ID#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>');" class="btn btn-default" title="<#LANG_DELETE#>"><i class="glyphicon glyphicon-remove"></i></a>
   [#endif ACTION#]
@@ -72,7 +72,7 @@
 <!-- paging -->
 [#if PAGES#]
 <table border=0>
-<td align=right><b>Pages:</b>&nbsp;</td>
+<td align=right><b><#LANG_PAGES#>:</b>&nbsp;</td>
 [#begin PREVPAGE#]<td><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&save_qry=1&page=[#NUM#]">&lt;&lt;&lt;</a></td>[#end PREVPAGE#]
 <td>
 [#begin PAGES#]

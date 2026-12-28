@@ -38,7 +38,7 @@ $this->device_types = array(
             array(
                 'gtw_mode'=>array(
                     'CANSET'=>1,
-                    'COMMENTS'=>'off — Выключен, water — Водонагрев, floor — Теплый пол, air — Комнатный, week — Недельный, party — Вечеринка, econom — Эконом, workday — Рабочий день, weekend — Выходной день',
+                    'COMMENTS'=>$this->t('ZONT_GTW_MODE_COMMENTS', 'off — Off, water — Water heating, floor — Floor heating, air — Room, week — Weekly, party — Party, econom — Economy, workday — Workday, weekend — Day off'),
                 ),
                 /*
                 'gtw_gvs'=>array(

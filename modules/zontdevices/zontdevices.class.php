@@ -48,6 +48,21 @@ class zontdevices extends module
     }
 
     /**
+     * Localized module text with English fallback and {placeholder} replacement
+     *
+     * @access public
+     */
+    function t($key, $default = '', $vars = array())
+    {
+        $name = 'LANG_' . $key;
+        $text = defined($name) ? constant($name) : $default;
+        foreach ($vars as $k => $v) {
+            $text = str_replace('{' . $k . '}', $v, $text);
+        }
+        return $text;
+    }
+
+    /**
      * saveParams
      *
      * Saving module parameters
@@ -295,11 +310,11 @@ class zontdevices extends module
         $password = isset($this->config['API_PASSWORD']) ? $this->config['API_PASSWORD'] : '';
 
         if ($username === '' || $password === '') {
-            $this->last_error = 'ZONT API username/password is not configured';
+            $this->last_error = $this->t('ZONT_ERR_NOT_CONFIGURED', 'ZONT API username/password is not configured');
             return null;
         }
         if (!function_exists('curl_init')) {
-            $this->last_error = 'PHP cURL extension is not installed';
+            $this->last_error = $this->t('ZONT_ERR_NO_CURL', 'PHP cURL extension is not installed');
             return null;
         }
 
@@ -333,24 +348,24 @@ class zontdevices extends module
         curl_close($ch);
 
         if ($errno) {
-            $this->last_error = 'Connection error: ' . $errstr . ' (curl #' . $errno . ')';
+            $this->last_error = $this->t('ZONT_ERR_CONNECTION', 'Connection error: {error} (curl #{code})', array('error' => $errstr, 'code' => $errno));
             DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
             return null;
         }
         if ($http_code == 401 || $http_code == 403) {
-            $this->last_error = 'Authorization failed (HTTP ' . $http_code . '), please check API username and password';
+            $this->last_error = $this->t('ZONT_ERR_AUTH', 'Authorization failed (HTTP {code}), please check API username and password', array('code' => $http_code));
             DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
             return null;
         }
         if ($http_code < 200 || $http_code >= 300) {
-            $this->last_error = 'Unexpected answer from ZONT API (HTTP ' . $http_code . ')';
+            $this->last_error = $this->t('ZONT_ERR_HTTP', 'Unexpected answer from ZONT API (HTTP {code})', array('code' => $http_code));
             DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
             return null;
         }
 
         $res = json_decode((string)$result, true);
         if (!is_array($res)) {
-            $this->last_error = 'Unable to parse ZONT API answer';
+            $this->last_error = $this->t('ZONT_ERR_PARSE', 'Unable to parse ZONT API answer');
             DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
             return null;
         }
@@ -360,7 +375,7 @@ class zontdevices extends module
             } elseif (!empty($res['error'])) {
                 $this->last_error = (string)$res['error'];
             } else {
-                $this->last_error = 'ZONT API returned an error';
+                $this->last_error = $this->t('ZONT_ERR_API', 'ZONT API returned an error');
             }
             DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
         }
@@ -509,15 +524,15 @@ class zontdevices extends module
         if (isset($has['has_gtw_reports'])) {
             // system name => array(title, value type)
             $gtw_fields = array(
-                'gtw_t_air_int_sensor' => array('Int. air sensor, T', 'temperature'),
-                'gtw_t_air_ext_sensor' => array('Ext. air sensor, T', 'temperature'),
-                'gtw_t_water_sensor' => array('Water sensor, T', 'temperature'),
-                'gtw_t_air_set_disp' => array('Auto Air target, T', 'temperature'),
-                'gtw_t_water_set_disp' => array('Auto Water target, T', 'temperature'),
-                'gtw_p_water' => array('Water pressure', ''),
-                'gtw_t_water' => array('Water target', 'temperature'),
-                'gtw_t_air' => array('Air target', 'temperature'),
-                'gtw_gvs' => array('Mode GVS', ''),
+                'gtw_t_air_int_sensor' => array($this->t('ZONT_GTW_T_AIR_INT_SENSOR', 'Int. air sensor, T'), 'temperature'),
+                'gtw_t_air_ext_sensor' => array($this->t('ZONT_GTW_T_AIR_EXT_SENSOR', 'Ext. air sensor, T'), 'temperature'),
+                'gtw_t_water_sensor' => array($this->t('ZONT_GTW_T_WATER_SENSOR', 'Water sensor, T'), 'temperature'),
+                'gtw_t_air_set_disp' => array($this->t('ZONT_GTW_T_AIR_SET_DISP', 'Auto Air target, T'), 'temperature'),
+                'gtw_t_water_set_disp' => array($this->t('ZONT_GTW_T_WATER_SET_DISP', 'Auto Water target, T'), 'temperature'),
+                'gtw_p_water' => array($this->t('ZONT_GTW_P_WATER', 'Water pressure'), ''),
+                'gtw_t_water' => array($this->t('ZONT_GTW_T_WATER', 'Water target'), 'temperature'),
+                'gtw_t_air' => array($this->t('ZONT_GTW_T_AIR', 'Air target'), 'temperature'),
+                'gtw_gvs' => array($this->t('ZONT_GTW_GVS', 'Mode GVS'), ''),
             );
             foreach ($gtw_fields as $key => $info) {
                 if (!isset($data[$key]) || is_array($data[$key])) {
@@ -535,7 +550,7 @@ class zontdevices extends module
             if (isset($data['gtw_mode']['current'])) {
                 $command = array();
                 $command['SYSTEM'] = 'gtw_mode';
-                $command['TITLE'] = 'Mode';
+                $command['TITLE'] = $this->t('ZONT_GTW_MODE', 'Mode');
                 $command['VALUE'] = $data['gtw_mode']['current'];
                 $commands[] = $command;
             }
@@ -613,7 +628,7 @@ class zontdevices extends module
 
         $command = array();
         $command['SYSTEM'] = 'online';
-        $command['TITLE'] = 'Online';
+        $command['TITLE'] = $this->t('ZONT_ONLINE', 'Online');
         $command['VALUE'] = !empty($data['online']) ? 1 : 0;
         $commands[] = $command;
 
@@ -699,7 +714,7 @@ class zontdevices extends module
         }
 
         if (!is_array($data) || !isset($data['devices']) || !is_array($data['devices'])) {
-            $error = ($this->last_error !== '') ? $this->last_error : 'Device list is not available';
+            $error = ($this->last_error !== '') ? $this->last_error : $this->t('ZONT_ERR_NO_DEVICES', 'Device list is not available');
             $this->storeLastError($error);
             if ($raw) {
                 dprint($error);
@@ -741,14 +756,14 @@ class zontdevices extends module
             return true;
         }
         if (!is_array($data) || !isset($data['responses']) || !is_array($data['responses'])) {
-            $this->storeLastError($this->last_error ?: 'Device history is not available');
+            $this->storeLastError($this->last_error ?: $this->t('ZONT_ERR_NO_HISTORY', 'Device history is not available'));
             return false;
         }
         $errors = array();
         foreach ($requests as $index => $request) {
             $response = $data['responses'][$index] ?? null;
             if (empty($response['ok']) || ($response['device_id'] ?? null) != $request['device_id']) {
-                $detail = $response['error_ui'] ?? $response['error'] ?? 'Missing or invalid response';
+                $detail = $response['error_ui'] ?? $response['error'] ?? $this->t('ZONT_ERR_BAD_RESPONSE', 'Missing or invalid response');
                 $errors[] = $request['device_id'] . ': ' . (is_array($detail) ? implode('; ', $detail) : $detail);
                 continue;
             }
@@ -781,7 +796,7 @@ class zontdevices extends module
             $data[$system]['old'] = $value;
         } elseif ($system === 'thermostat_ext_mode') {
             if (filter_var($value, FILTER_VALIDATE_INT) === false || (int)$value < 0) {
-                $this->storeLastError('Invalid thermostat mode number');
+                $this->storeLastError($this->t('ZONT_ERR_BAD_MODE', 'Invalid thermostat mode number'));
                 return false;
             }
             $data[$system] = (int)$value;
@@ -791,7 +806,7 @@ class zontdevices extends module
 
         $result = $this->requestZontAPI('/api/update_device', $data);
         if (($result['ok'] ?? false) !== true) {
-            $error = ($this->last_error !== '') ? $this->last_error : 'Command was rejected by ZONT API';
+            $error = ($this->last_error !== '') ? $this->last_error : $this->t('ZONT_ERR_COMMAND_REJECTED', 'Command was rejected by ZONT API');
             $this->storeLastError($error);
             return false;
         }

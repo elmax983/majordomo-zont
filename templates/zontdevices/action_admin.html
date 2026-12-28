@@ -1,11 +1,11 @@
 [#if API_ERROR!=""#]
 <div class="alert alert-danger">
- <b>ZONT API:</b> [#API_ERROR#]
+ <b><#LANG_ZONT_API#>:</b> [#API_ERROR#]
 </div>
 [#endif API_ERROR#]
 [#if NOT_CONFIGURED#]
 <div class="alert alert-info">
- <#LANG_SETUP#>: API username / API password.
+ <#LANG_SETUP#>: <#LANG_ZONT_API_USERNAME#> / <#LANG_ZONT_API_PASSWORD#>.
 </div>
 [#endif NOT_CONFIGURED#]
 <div>
@@ -17,30 +17,30 @@
 <fieldset>
 <div class="form-group">
  <label class="control-label" for="api_username">
- API username:
+ <#LANG_ZONT_API_USERNAME#>:
  (*)
  </label>
  <div class="controls"><input type="text" id="api_username" name="api_username" value="[#API_USERNAME#]" class="form-control" autocomplete="username"></div>
 </div>
     <div class="form-group">
         <label class="control-label" for="api_password">
-            API password:
+            <#LANG_ZONT_API_PASSWORD#>:
             (*)
         </label>
         <div class="controls">
             <input type="password" id="api_password" name="api_password" value="" class="form-control" autocomplete="new-password"[#if API_PASSWORD_SET="1"#] placeholder="**********"[#endif#]>
-            [#if API_PASSWORD_SET="1"#]<span class="help-block">Leave empty to keep the stored password</span>[#endif#]
+            [#if API_PASSWORD_SET="1"#]<span class="help-block"><#LANG_ZONT_PASSWORD_KEEP_HINT#></span>[#endif#]
         </div>
     </div>
 
     <div class="form-group">
         <label class="control-label" for="api_poll">
-            API polling period (seconds):
+            <#LANG_ZONT_POLL_PERIOD#>:
             (*)
         </label>
         <div class="controls">
             <input type="number" min="[#MIN_POLL#]" step="1" id="api_poll" name="api_poll" value="[#API_POLL#]" class="form-control">
-            <span class="help-block">Minimum [#MIN_POLL#] seconds, 60 is recommended</span>
+            <span class="help-block"><#LANG_ZONT_POLL_MIN_BEFORE#> [#MIN_POLL#] <#LANG_ZONT_POLL_MIN_AFTER#></span>
         </div>
     </div>
 
