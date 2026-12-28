@@ -34,6 +34,10 @@ $dictionary = array(
 	'ZONT_ERR_BAD_RESPONSE' => 'Ответ отсутствует или некорректен',
 	'ZONT_ERR_BAD_MODE' => 'Неверный номер режима термостата',
 	'ZONT_ERR_COMMAND_REJECTED' => 'Команда отклонена API ZONT',
+	'ZONT_LOG_API_ERROR' => 'zontdevices: {command} - {error}',
+	'ZONT_LOG_NO_DATA' => 'Нет устройств с переданными данными',
+	'ZONT_LOG_NO_CREDENTIALS' => 'Не заданы учётные данные API ZONT',
+	'ZONT_LOG_CYCLE_START' => 'запущен',
 );
 
 foreach ($dictionary as $key => $value) {

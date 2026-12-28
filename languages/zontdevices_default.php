@@ -34,6 +34,10 @@ $dictionary = array(
 	'ZONT_ERR_BAD_RESPONSE' => 'Missing or invalid response',
 	'ZONT_ERR_BAD_MODE' => 'Invalid thermostat mode number',
 	'ZONT_ERR_COMMAND_REJECTED' => 'Command was rejected by ZONT API',
+	'ZONT_LOG_API_ERROR' => 'zontdevices: {command} - {error}',
+	'ZONT_LOG_NO_DATA' => 'No devices with reported data',
+	'ZONT_LOG_NO_CREDENTIALS' => 'ZONT API credentials are not set',
+	'ZONT_LOG_CYCLE_START' => 'running',
 );
 
 foreach ($dictionary as $key => $value) {

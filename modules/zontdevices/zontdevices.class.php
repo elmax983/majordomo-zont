@@ -48,17 +48,47 @@ class zontdevices extends module
     }
 
     /**
-     * Localized module text with English fallback and {placeholder} replacement
+     * Load the module dictionary on demand for API/cron contexts.
+     *
+     * @access private
+     */
+    private function loadLanguage()
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        if (!defined('ROOT')) {
+            return;
+        }
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang === 'ua') {
+            $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/' . $this->name . '_';
+        if ($lang !== '' && file_exists($prefix . $lang . '.php')) {
+            include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+            include_once($prefix . 'default.php');
+        }
+    }
+
+    /**
+     * Localized module text with English fallback.
      *
      * @access public
      */
     function t($key, $default = '', $vars = array())
     {
+        $this->loadLanguage();
         $name = 'LANG_' . $key;
         $text = defined($name) ? constant($name) : $default;
         foreach ($vars as $k => $v) {
             $text = str_replace('{' . $k . '}', $v, $text);
         }
+
         return $text;
     }
 
@@ -349,24 +379,24 @@ class zontdevices extends module
 
         if ($errno) {
             $this->last_error = $this->t('ZONT_ERR_CONNECTION', 'Connection error: {error} (curl #{code})', array('error' => $errstr, 'code' => $errno));
-            DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
+            DebMes($this->t('ZONT_LOG_API_ERROR', 'zontdevices: {command} - {error}', array('command' => $command, 'error' => $this->last_error)), 'zont');
             return null;
         }
         if ($http_code == 401 || $http_code == 403) {
             $this->last_error = $this->t('ZONT_ERR_AUTH', 'Authorization failed (HTTP {code}), please check API username and password', array('code' => $http_code));
-            DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
+            DebMes($this->t('ZONT_LOG_API_ERROR', 'zontdevices: {command} - {error}', array('command' => $command, 'error' => $this->last_error)), 'zont');
             return null;
         }
         if ($http_code < 200 || $http_code >= 300) {
             $this->last_error = $this->t('ZONT_ERR_HTTP', 'Unexpected answer from ZONT API (HTTP {code})', array('code' => $http_code));
-            DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
+            DebMes($this->t('ZONT_LOG_API_ERROR', 'zontdevices: {command} - {error}', array('command' => $command, 'error' => $this->last_error)), 'zont');
             return null;
         }
 
         $res = json_decode((string)$result, true);
         if (!is_array($res)) {
             $this->last_error = $this->t('ZONT_ERR_PARSE', 'Unable to parse ZONT API answer');
-            DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
+            DebMes($this->t('ZONT_LOG_API_ERROR', 'zontdevices: {command} - {error}', array('command' => $command, 'error' => $this->last_error)), 'zont');
             return null;
         }
         if (isset($res['ok']) && !$res['ok']) {
@@ -377,7 +407,7 @@ class zontdevices extends module
             } else {
                 $this->last_error = $this->t('ZONT_ERR_API', 'ZONT API returned an error');
             }
-            DebMes('zontdevices: ' . $command . ' - ' . $this->last_error, 'zont');
+            DebMes($this->t('ZONT_LOG_API_ERROR', 'zontdevices: {command} - {error}', array('command' => $command, 'error' => $this->last_error)), 'zont');
         }
 
         return $res;
@@ -745,7 +775,7 @@ class zontdevices extends module
         if (!count($requests)) {
             $this->storeLastError('');
             if ($raw) {
-                dprint('No devices with reported data');
+                dprint($this->t('ZONT_LOG_NO_DATA', 'No devices with reported data'));
             }
             return true;
         }

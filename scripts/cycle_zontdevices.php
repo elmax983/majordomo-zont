@@ -13,11 +13,11 @@ $zontdevices_module = new zontdevices();
 $zontdevices_module->getConfig();
 
 if (empty($zontdevices_module->config['API_USERNAME']) || empty($zontdevices_module->config['API_PASSWORD'])) {
-   echo "ZONT API credentials are not set\n";
+   echo $zontdevices_module->t('ZONT_LOG_NO_CREDENTIALS', 'ZONT API credentials are not set') . "\n";
    exit; // nothing to poll until the module is configured
 }
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . " " . $zontdevices_module->t('ZONT_LOG_CYCLE_START', 'running') . " " . basename(__FILE__) . PHP_EOL;
 $latest_check = 0;
 $checkEvery = 5; // checking the polling schedule every 5 seconds
 while (1)
